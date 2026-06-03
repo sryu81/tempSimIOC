@@ -1,0 +1,85 @@
+record(ao, "$(P)SETPOINT-SP") {
+    field(DESC, "Temperature setpoint")
+    field(EGU,  "degC")
+    field(PREC, "2")
+    field(VAL,  "100.0")
+    field(DRVL, "0.0")
+    field(DRVH, "200.0")
+    field(LOPR, "0.0")
+    field(HOPR, "200.0")
+    field(PINI, "YES")
+}
+
+record(ao, "$(P)KP-SP") {
+    field(DESC, "PID proportional gain")
+    field(PREC, "3")
+    field(VAL,  "1.0")
+    field(PINI, "YES")
+}
+
+record(ao, "$(P)KI-SP") {
+    field(DESC, "PID integral gain")
+    field(PREC, "3")
+    field(VAL,  "0.1")
+    field(PINI, "YES")
+}
+
+record(ao, "$(P)KD-SP") {
+    field(DESC, "PID derivative gain")
+    field(PREC, "3")
+    field(VAL,  "0.0")
+    field(PINI, "YES")
+}
+
+record(bo, "$(P)ENABLE-SP") {
+    field(DESC, "Enable PID control")
+    field(ZNAM, "DISABLED")
+    field(ONAM, "ENABLED")
+    field(VAL,  "1")
+    field(PINI, "YES")
+}
+
+record(sub, "$(P)TEMP-RB") {
+    field(DESC, "Simulated temperature")
+    field(SCAN, "1 second")
+    field(SNAM, "simulate")
+    field(EGU,  "degC")
+    field(PREC, "2")
+    field(VAL,  "25.0")
+    field(LOPR, "0.0")
+    field(HOPR, "200.0")
+    field(INPA, "$(P)CORR-RB NPP NMS")
+    field(FLNK, "$(P)CORR-RB")
+}
+
+record(sub, "$(P)CORR-RB") {
+    field(DESC, "PID correction output")
+    field(SCAN, "Passive")
+    field(SNAM, "pidControl")
+    field(EGU,  "degC/s")
+    field(PREC, "3")
+    field(INPA, "$(P)SETPOINT-SP NPP NMS")
+    field(INPB, "$(P)TEMP-RB NPP NMS")
+    field(INPC, "$(P)KP-SP NPP NMS")
+    field(INPD, "$(P)KI-SP NPP NMS")
+    field(INPE, "$(P)KD-SP NPP NMS")
+    field(INPF, "$(P)ENABLE-SP NPP NMS")
+}
+
+record(calc, "$(P)ERR-RB") {
+    field(DESC, "Setpoint minus temperature")
+    field(SCAN, "1 second")
+    field(INPA, "$(P)SETPOINT-SP NPP NMS")
+    field(INPB, "$(P)TEMP-RB NPP NMS")
+    field(CALC, "A-B")
+    field(EGU,  "degC")
+    field(PREC, "2")
+}
+
+record(calc, "$(P)STATUS-RB") {
+    field(DESC, "0 IDLE 1 RAMPING 2 AT_TEMP")
+    field(SCAN, "1 second")
+    field(INPA, "$(P)ENABLE-SP NPP NMS")
+    field(INPB, "$(P)ERR-RB NPP NMS")
+    field(CALC, "(A=0)?0:(ABS(B)>1)?1:2")
+}
